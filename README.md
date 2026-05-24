@@ -8,7 +8,7 @@ Generate and view stereoscopic image pairs from Google Street View using two met
 
 ## Live demo
 
-[https://petermaxfield.github.io/Stereo_Google_Street_View/](https://petermaxfield.github.io/Stereo_Google_Street_View/)
+[https://sugarsmax.github.io/Stereo_Google_Street_View/](https://sugarsmax.github.io/Stereo_Google_Street_View/)
 
 ---
 
