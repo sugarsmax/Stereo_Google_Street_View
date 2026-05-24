@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Empire State Building Cardinal Views - Google Street View</title>
+
+    <!-- Google Maps JavaScript API for Street View Service -->
+    <script async defer
+        src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY_HERE&callback=initStreetViewService">
+        </script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #4a90e2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2C3E50 0%, #34495E 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0 0 10px 0;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+
+        .header .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .mt-hood-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 0.95em;
+        }
+
+        .controls {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            text-align: center;
+        }
+
+        .api-key-input {
+            padding: 12px 20px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            font-size: 16px;
+            width: 350px;
+            margin-right: 15px;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #4B0082 0%, #8B008B 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(75, 0, 130, 0.4);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .views-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .view-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .view-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .view-header {
+            padding: 20px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.3em;
+            color: white;
+        }
+
+        .north {
+            background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+        }
+
+        .south {
+            background: linear-gradient(135deg, #4ECDC4, #44A08D);
+        }
+
+        .east {
+            background: linear-gradient(135deg, #FFE066, #FF6B6B);
+        }
+
+        .west {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .view-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .view-details {
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .coordinate-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .coordinate-info strong {
+            color: #333;
+        }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 300px;
+            background: #f8f9fa;
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4B0082;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 15px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .status {
+            text-align: center;
+            padding: 15px;
+            margin: 15px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .status.loading {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        @media (max-width: 768px) {
+            .views-grid {
+                grid-template-columns: 1fr;
+                padding: 20px;
+                gap: 20px;
+            }
+
+            .api-key-input {
+                width: 100%;
+                margin-bottom: 15px;
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏢 Empire State Building Cardinal Views</h1>
+            <div class="subtitle">Experience NYC's iconic skyscraper from automatically found Street View locations</div>
+            <div class="mt-hood-info">
+                <strong>Empire State Building</strong> • Height: 1,454 ft (443 m) • New York City, USA<br>
+                Coordinates: 40.7484° N, 73.9857° W • 🤖 Locations auto-discovered using Street View Service
+            </div>
+        </div>
+
+        <div class="controls">
+            <input type="password" id="apiKey" class="api-key-input" placeholder="Enter your Google Street View API Key"
+                value="YOUR_API_KEY_HERE">
+            <button class="generate-btn" onclick="generateAllViews()" id="generateBtn">
+                🤖 Auto-Find & Generate Empire State Views
+            </button>
+        </div>
+
+        <div id="status" class="status" style="display: none;"></div>
+
+        <div class="views-grid">
+            <!-- North View -->
+            <div class="view-card">
+                <div class="view-header north">
+                    🧭 NORTH VIEW
+                    <div style="font-size: 0.8em; font-weight: normal; margin-top: 5px;">
+                        Looking South toward Empire State Building
+                    </div>
+                </div>
+                <div id="north-image-container">
+                    <div class="loading">Click "Auto-Find & Generate" to discover optimal location</div>
+                </div>
+                <div class="view-details">
+                    <div class="coordinate-info">
+                        <div><strong>Location:</strong> Will auto-find nearest Street View</div>
+                        <div><strong>Coordinates:</strong> TBD by Street View Service</div>
+                        <div><strong>Heading:</strong> Auto-calculated toward ESB</div>
+                        <div><strong>Distance:</strong> From ideal cardinal position</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- South View -->
+            <div class="view-card">
+                <div class="view-header south">
+                    🧭 SOUTH VIEW
+                    <div style="font-size: 0.8em; font-weight: normal; margin-top: 5px;">
+                        Looking North toward Empire State Building
+                    </div>
+                </div>
+                <div id="south-image-container">
+                    <div class="loading">Click "Auto-Find & Generate" to discover optimal location</div>
+                </div>
+                <div class="view-details">
+                    <div class="coordinate-info">
+                        <div><strong>Location:</strong> Will auto-find nearest Street View</div>
+                        <div><strong>Coordinates:</strong> TBD by Street View Service</div>
+                        <div><strong>Heading:</strong> Auto-calculated toward ESB</div>
+                        <div><strong>Distance:</strong> From ideal cardinal position</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- East View -->
+            <div class="view-card">
+                <div class="view-header east">
+                    🧭 EAST VIEW
+                    <div style="font-size: 0.8em; font-weight: normal; margin-top: 5px;">
+                        Looking West toward Empire State Building
+                    </div>
+                </div>
+                <div id="east-image-container">
+                    <div class="loading">Click "Auto-Find & Generate" to discover optimal location</div>
+                </div>
+                <div class="view-details">
+                    <div class="coordinate-info">
+                        <div><strong>Location:</strong> Will auto-find nearest Street View</div>
+                        <div><strong>Coordinates:</strong> TBD by Street View Service</div>
+                        <div><strong>Heading:</strong> Auto-calculated toward ESB</div>
+                        <div><strong>Distance:</strong> From ideal cardinal position</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- West View -->
+            <div class="view-card">
+                <div class="view-header west">
+                    🧭 WEST VIEW
+                    <div style="font-size: 0.8em; font-weight: normal; margin-top: 5px;">
+                        Looking East toward Empire State Building
+                    </div>
+                </div>
+                <div id="west-image-container">
+                    <div class="loading">Click "Auto-Find & Generate" to discover optimal location</div>
+                </div>
+                <div class="view-details">
+                    <div class="coordinate-info">
+                        <div><strong>Location:</strong> Will auto-find nearest Street View</div>
+                        <div><strong>Coordinates:</strong> TBD by Street View Service</div>
+                        <div><strong>Heading:</strong> Auto-calculated toward ESB</div>
+                        <div><strong>Distance:</strong> From ideal cardinal position</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Empire State Building coordinates and viewing positions
+        const empireStateBuildingCenter = { lat: 40.7484, lng: -73.9857 };
+
+        // Google Maps Street View Service
+        let streetViewService;
+
+        // Initialize Street View Service when Google Maps API loads
+        function initStreetViewService() {
+            streetViewService = new google.maps.StreetViewService();
+            console.log('🗺️ Street View Service initialized - ready for automatic location finding');
+        }
+
+        // Ideal cardinal positions (starting points for Street View search)
+        const idealCardinalPositions = {
+            north: { lat: 40.7634, lng: -73.9857, name: 'North', searchRadius: 800 },  // ~1.5km north
+            south: { lat: 40.7334, lng: -73.9857, name: 'South', searchRadius: 800 },  // ~1.5km south  
+            east: { lat: 40.7484, lng: -73.9707, name: 'East', searchRadius: 800 },    // ~1.5km east
+            west: { lat: 40.7484, lng: -74.0007, name: 'West', searchRadius: 800 }     // ~1.5km west
+        };
+
+        // Actual found positions (will be populated by Street View search)
+        let cardinalViews = {};
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+            status.style.display = 'block';
+        }
+
+        function hideStatus() {
+            document.getElementById('status').style.display = 'none';
+        }
+
+        // Calculate heading from point A to point B
+        function calculateHeading(fromLat, fromLng, toLat, toLng) {
+            const dLng = (toLng - fromLng) * Math.PI / 180;
+            const lat1 = fromLat * Math.PI / 180;
+            const lat2 = toLat * Math.PI / 180;
+
+            const y = Math.sin(dLng) * Math.cos(lat2);
+            const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLng);
+
+            let heading = Math.atan2(y, x) * 180 / Math.PI;
+            return (heading + 360) % 360; // Normalize to 0-360
+        }
+
+        // Find nearest Street View location for a direction
+        function findNearestStreetView(direction, callback) {
+            const ideal = idealCardinalPositions[direction];
+
+            showStatus(`🔍 Finding nearest Street View for ${direction} view...`, 'loading');
+
+            streetViewService.getPanorama({
+                location: { lat: ideal.lat, lng: ideal.lng },
+                radius: ideal.searchRadius,
+                preference: google.maps.StreetViewPreference.NEAREST
+            }, (data, status) => {
+                if (status === google.maps.StreetViewStatus.OK) {
+                    const foundLat = data.location.latLng.lat();
+                    const foundLng = data.location.latLng.lng();
+                    const headingToESB = calculateHeading(foundLat, foundLng, empireStateBuildingCenter.lat, empireStateBuildingCenter.lng);
+
+                    // Calculate distance from ideal position
+                    const distance = calculateDistance(ideal.lat, ideal.lng, foundLat, foundLng);
+
+                    cardinalViews[direction] = {
+                        lat: foundLat,
+                        lng: foundLng,
+                        heading: Math.round(headingToESB),
+                        name: ideal.name,
+                        distanceFromIdeal: distance,
+                        panoId: data.location.pano
+                    };
+
+                    // Update the display coordinates
+                    updateCoordinateDisplay(direction, cardinalViews[direction]);
+
+                    console.log(`✅ Found ${direction} view:`, cardinalViews[direction]);
+                    callback(true);
+                } else {
+                    showStatus(`❌ No Street View found for ${direction} direction within ${ideal.searchRadius}m`, 'error');
+                    callback(false);
+                }
+            });
+        }
+
+        // Calculate distance between two coordinates (in meters)
+        function calculateDistance(lat1, lng1, lat2, lng2) {
+            const R = 6371000; // Earth's radius in meters
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLng = (lng2 - lng1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLng / 2) * Math.sin(dLng / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return R * c;
+        }
+
+        // Update coordinate display in the UI
+        function updateCoordinateDisplay(direction, viewData) {
+            const container = document.querySelector(`#${direction}-image-container`).parentElement;
+            const coordinateInfo = container.querySelector('.coordinate-info');
+
+            coordinateInfo.innerHTML = `
+                <div><strong>Latitude:</strong> ${viewData.lat.toFixed(6)}°</div>
+                <div><strong>Longitude:</strong> ${viewData.lng.toFixed(6)}°</div>
+                <div><strong>Auto-found:</strong> ${viewData.distanceFromIdeal.toFixed(0)}m from ideal</div>
+                <div><strong>Heading:</strong> ${viewData.heading}° (toward ESB)</div>
+            `;
+        }
+
+        function generateAllViews() {
+            const apiKey = document.getElementById('apiKey').value.trim();
+
+            if (!apiKey) {
+                showStatus('Please enter your Google Street View API key', 'error');
+                return;
+            }
+
+            if (!streetViewService) {
+                showStatus('⏳ Waiting for Google Maps to load...', 'loading');
+                setTimeout(() => generateAllViews(), 1000);
+                return;
+            }
+
+            const button = document.getElementById('generateBtn');
+            button.disabled = true;
+            button.textContent = '🔍 Finding Street View Locations...';
+
+            showStatus('🔍 Automatically finding nearest Street View locations for Empire State Building views...', 'loading');
+
+            let foundDirections = 0;
+            const totalDirections = 4;
+            const directions = ['north', 'south', 'east', 'west'];
+
+            // Phase 1: Find all Street View locations
+            const findAllLocations = () => {
+                directions.forEach(direction => {
+                    findNearestStreetView(direction, (success) => {
+                        foundDirections++;
+
+                        if (success) {
+                            showStatus(`🔍 Found ${foundDirections}/${totalDirections} locations...`, 'loading');
+                        }
+
+                        if (foundDirections === totalDirections) {
+                            // Phase 2: Generate images from found locations
+                            generateImagesFromFoundLocations(apiKey, button);
+                        }
+                    });
+                });
+            };
+
+            findAllLocations();
+        }
+
+        function generateImagesFromFoundLocations(apiKey, button) {
+            button.textContent = '🏢 Loading Empire State Views...';
+            showStatus('📸 Generating images from automatically found locations...', 'loading');
+
+            let loadedViews = 0;
+            const validDirections = Object.keys(cardinalViews);
+            const totalViews = validDirections.length;
+
+            if (totalViews === 0) {
+                showStatus('❌ No valid Street View locations found for Empire State Building views', 'error');
+                button.disabled = false;
+                button.textContent = '🔄 Try Again';
+                return;
+            }
+
+            // Generate each cardinal view from found locations
+            validDirections.forEach(direction => {
+                generateSingleView(direction, apiKey, () => {
+                    loadedViews++;
+                    showStatus(`📸 Loaded ${loadedViews} of ${totalViews} auto-found views...`, 'loading');
+
+                    if (loadedViews === totalViews) {
+                        hideStatus();
+                        setTimeout(() => {
+                            showStatus(`🏢 All ${totalViews} Empire State Building views loaded from automatically found locations!`, 'success');
+                        }, 500);
+
+                        button.disabled = false;
+                        button.textContent = '🔄 Find New Locations & Regenerate';
+                    }
+                });
+            });
+        }
+
+        function generateSingleView(direction, apiKey, callback) {
+            const view = cardinalViews[direction];
+            const container = document.getElementById(`${direction}-image-container`);
+
+            // Show loading state
+            container.innerHTML = `
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    Loading ${view.name} view...
+                </div>
+            `;
+
+            // Generate Street View URL
+            const imageUrl = `https://maps.googleapis.com/maps/api/streetview?size=640x480&location=${view.lat},${view.lng}&heading=${view.heading}&pitch=10&fov=80&key=${apiKey}`;
+
+            // Create and load image
+            const img = new Image();
+            img.onload = function () {
+                container.innerHTML = `<img src="${imageUrl}" alt="${view.name} view of Mt. Hood" class="view-image">`;
+                callback();
+            };
+
+            img.onerror = function () {
+                container.innerHTML = `
+                    <div class="loading" style="color: #721c24; background: #f8d7da;">
+                        ❌ Error loading ${view.name} view
+                    </div>
+                `;
+                callback();
+            };
+
+            img.src = imageUrl;
+        }
+
+        // Auto-load if API key is present on page load
+        window.onload = function () {
+            console.log('🏢 Empire State Building Cardinal Views with Auto-Finding loaded!');
+            console.log('🤖 Ready to auto-discover optimal Street View locations');
+            console.log('📍 Will search for nearest Street View from N, S, E, W positions around ESB');
+
+            const apiKey = document.getElementById('apiKey').value.trim();
+            if (apiKey) {
+                console.log('🔑 API key detected - auto-generating views in 2 seconds...');
+                setTimeout(() => generateAllViews(), 2000); // Longer delay for Google Maps to load
+            }
+        };
+    </script>
+</body>
+
+</html>

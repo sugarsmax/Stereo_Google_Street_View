@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stereo Viewer — Stereo Google Street View</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #1a1a2e;
+            min-height: 100vh;
+            color: #e0e0e0;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0 20px;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+            font-size: 2em;
+            font-weight: 300;
+            color: #ffffff;
+        }
+
+        header p {
+            margin: 0;
+            color: #9e9e9e;
+            font-size: 0.95em;
+        }
+
+        .nav-back {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #64b5f6;
+            text-decoration: none;
+            font-size: 0.9em;
+        }
+        .nav-back:hover { text-decoration: underline; }
+
+        /* --- Catalog gallery --- */
+        #catalog-section h2 {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #bdbdbd;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .session-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .session-card {
+            background: #16213e;
+            border: 1px solid #2a2a4a;
+            border-radius: 10px;
+            padding: 16px;
+            cursor: pointer;
+            transition: border-color 0.2s, transform 0.15s;
+        }
+
+        .session-card:hover {
+            border-color: #4CAF50;
+            transform: translateY(-2px);
+        }
+
+        .session-card.active {
+            border-color: #4CAF50;
+            background: #1a2e1a;
+        }
+
+        .session-card .label {
+            font-size: 1em;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 6px;
+            text-transform: capitalize;
+        }
+
+        .session-card .meta {
+            font-size: 0.8em;
+            color: #9e9e9e;
+            line-height: 1.6;
+        }
+
+        .session-card .methods {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .method-badge {
+            font-size: 0.72em;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .method-badge.heading { background: #1b5e20; color: #a5d6a7; }
+        .method-badge.position { background: #0d47a1; color: #90caf9; }
+
+        .empty-state {
+            color: #757575;
+            font-style: italic;
+            padding: 20px 0;
+        }
+
+        /* --- Stereo viewer --- */
+        #viewer-section {
+            display: none;
+        }
+
+        #viewer-section h2 {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #bdbdbd;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        #viewer-session-label {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 20px;
+            text-transform: capitalize;
+        }
+
+        .method-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .tab-btn {
+            padding: 8px 20px;
+            border-radius: 20px;
+            border: 1px solid #2a2a4a;
+            background: transparent;
+            color: #9e9e9e;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: #4CAF50;
+            border-color: #4CAF50;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .tab-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .stereo-pair {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stereo-side {
+            flex: 1;
+            max-width: 480px;
+        }
+
+        .stereo-side img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            display: block;
+        }
+
+        .stereo-side img.left { border: 3px solid #4CAF50; }
+        .stereo-side img.right { border: 3px solid #2196F3; }
+
+        .side-label {
+            text-align: center;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-top: 6px;
+            padding: 4px 0;
+            border-radius: 4px;
+        }
+
+        .side-label.left { color: #81c784; background: #1b3a1c; }
+        .side-label.right { color: #64b5f6; background: #0d2137; }
+
+        .size-controls {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .size-controls button {
+            background: #2a2a4a;
+            color: #bdbdbd;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 0 4px;
+            font-size: 0.85em;
+        }
+
+        .size-controls button:hover { background: #3a3a5a; }
+
+        .viewing-tip {
+            background: #16213e;
+            border: 1px solid #2a2a4a;
+            border-radius: 8px;
+            padding: 16px 20px;
+            font-size: 0.88em;
+            color: #9e9e9e;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .viewing-tip strong { color: #e0e0e0; }
+
+        @media (max-width: 640px) {
+            .stereo-pair { flex-direction: column; align-items: center; }
+            .stereo-side { max-width: 100%; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a class="nav-back" href="index.html">&larr; Back to home</a>
+            <h1>Stereo Viewer</h1>
+            <p>Browse captured sessions and view parallel stereo image pairs</p>
+        </header>
+
+        <!-- Catalog gallery -->
+        <div id="catalog-section">
+            <h2>Captured Sessions</h2>
+            <div class="session-grid" id="session-grid">
+                <div class="empty-state" id="empty-state">Loading catalog&hellip;</div>
+            </div>
+        </div>
+
+        <!-- Stereo viewer panel -->
+        <div id="viewer-section">
+            <h2>Viewing</h2>
+            <div id="viewer-session-label"></div>
+
+            <div class="method-tabs" id="method-tabs"></div>
+
+            <div class="size-controls">
+                Image size:
+                <button onclick="setImageSize(240)">Small</button>
+                <button onclick="setImageSize(340)">Medium</button>
+                <button onclick="setImageSize(460)">Large</button>
+            </div>
+
+            <div class="stereo-pair" id="stereo-pair">
+                <div class="stereo-side">
+                    <img id="left-img" class="left" alt="Left eye view">
+                    <div class="side-label left" id="left-label">LEFT EYE</div>
+                </div>
+                <div class="stereo-side">
+                    <img id="right-img" class="right" alt="Right eye view">
+                    <div class="side-label right" id="right-label">RIGHT EYE</div>
+                </div>
+            </div>
+
+            <div class="viewing-tip">
+                <strong>How to see in 3D (parallel / wall-eyed viewing):</strong><br>
+                Relax your eyes and look <em>through</em> the screen as if focusing on something behind it.
+                Do <strong>not</strong> cross your eyes. The left image feeds your left eye; the right feeds your right.
+                Move closer or further until the two images merge into one 3D view.<br><br>
+                <strong>Keyboard shortcuts:</strong> Press <kbd>1</kbd> Small &nbsp; <kbd>2</kbd> Medium &nbsp; <kbd>3</kbd> Large
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let catalog = [];
+        let activeSession = null;
+        let activeMethod = null;
+        const OUTPUT_ROOT = 'output';
+
+        async function loadCatalog() {
+            try {
+                const res = await fetch(`${OUTPUT_ROOT}/catalog.json`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                catalog = await res.json();
+            } catch (err) {
+                document.getElementById('empty-state').textContent =
+                    'No catalog found. Run the Python capture script to add sessions here.';
+                return;
+            }
+
+            if (!catalog.length) {
+                document.getElementById('empty-state').textContent =
+                    'No captures yet. Run the Python script to add sessions.';
+                return;
+            }
+
+            renderCatalog();
+        }
+
+        function renderCatalog() {
+            const grid = document.getElementById('session-grid');
+            grid.innerHTML = '';
+
+            // Most recent first
+            const sorted = [...catalog].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+
+            sorted.forEach(session => {
+                const card = document.createElement('div');
+                card.className = 'session-card';
+                card.dataset.id = session.id;
+
+                const date = session.timestamp.slice(0, 10);
+                const methodBadges = session.methods
+                    .map(m => `<span class="method-badge ${m}">${m}</span>`)
+                    .join('');
+
+                card.innerHTML = `
+                    <div class="label">${session.label.replace(/-/g, ' ')}</div>
+                    <div class="meta">
+                        ${date}<br>
+                        ${session.lat.toFixed(4)}, ${session.lng.toFixed(4)}<br>
+                        Heading: ${session.heading}&deg;
+                    </div>
+                    <div class="methods">${methodBadges}</div>
+                `;
+
+                card.addEventListener('click', () => loadSession(session));
+                grid.appendChild(card);
+            });
+        }
+
+        function loadSession(session) {
+            activeSession = session;
+
+            // Update card highlight
+            document.querySelectorAll('.session-card').forEach(c => c.classList.remove('active'));
+            const activeCard = document.querySelector(`.session-card[data-id="${session.id}"]`);
+            if (activeCard) activeCard.classList.add('active');
+
+            // Show viewer
+            document.getElementById('viewer-section').style.display = 'block';
+            document.getElementById('viewer-session-label').textContent =
+                session.label.replace(/-/g, ' ');
+
+            // Build method tabs
+            const tabsEl = document.getElementById('method-tabs');
+            tabsEl.innerHTML = '';
+            session.methods.forEach((method, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'tab-btn';
+                btn.textContent = method === 'heading' ? 'Heading variation' : 'Position offset';
+                btn.addEventListener('click', () => activateMethod(method, btn));
+                tabsEl.appendChild(btn);
+                if (i === 0) btn.click(); // auto-select first method
+            });
+
+            document.getElementById('viewer-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function activateMethod(method, clickedBtn) {
+            activeMethod = method;
+
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            clickedBtn.classList.add('active');
+
+            const sessionPath = `${OUTPUT_ROOT}/${activeSession.id}/${method}`;
+            const leftImg = document.getElementById('left-img');
+            const rightImg = document.getElementById('right-img');
+            const leftLabel = document.getElementById('left-label');
+            const rightLabel = document.getElementById('right-label');
+
+            leftImg.src = `${sessionPath}/left.jpg`;
+            rightImg.src = `${sessionPath}/right.jpg`;
+
+            if (method === 'heading') {
+                leftLabel.textContent = 'LEFT EYE — heading \u2212 offset';
+                rightLabel.textContent = 'RIGHT EYE — heading + offset';
+            } else {
+                leftLabel.textContent = 'LEFT EYE — original position';
+                rightLabel.textContent = 'RIGHT EYE — shifted east';
+            }
+        }
+
+        function setImageSize(px) {
+            document.getElementById('left-img').style.maxWidth = px + 'px';
+            document.getElementById('right-img').style.maxWidth = px + 'px';
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === '1') setImageSize(240);
+            else if (e.key === '2') setImageSize(340);
+            else if (e.key === '3') setImageSize(460);
+        });
+
+        // Initialize
+        setImageSize(340);
+        loadCatalog();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,11 @@
+[
+  {
+    "id": "20240914_000000_crissy-field",
+    "label": "crissy-field",
+    "timestamp": "2024-09-14T00:00:00Z",
+    "lat": 37.8027,
+    "lng": -122.4661,
+    "heading": 350,
+    "methods": ["heading", "position"]
+  }
+]

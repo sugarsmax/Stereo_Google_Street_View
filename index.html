@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stereo Google Street View</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #1a1a2e;
+            min-height: 100vh;
+            color: #e0e0e0;
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 20px 40px;
+        }
+
+        header h1 {
+            margin: 0 0 12px;
+            font-size: 2.6em;
+            font-weight: 300;
+            color: #ffffff;
+            letter-spacing: -0.01em;
+        }
+
+        header p {
+            margin: 0 auto;
+            max-width: 560px;
+            color: #9e9e9e;
+            font-size: 1em;
+            line-height: 1.6;
+        }
+
+        .cards {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 24px;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px 60px;
+        }
+
+        .card {
+            background: #16213e;
+            border: 1px solid #2a2a4a;
+            border-radius: 14px;
+            padding: 30px 28px;
+            width: 290px;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            transition: border-color 0.2s, transform 0.15s;
+        }
+
+        .card:hover {
+            border-color: #4CAF50;
+            transform: translateY(-4px);
+        }
+
+        .card .icon {
+            font-size: 2.2em;
+            margin-bottom: 14px;
+        }
+
+        .card h2 {
+            margin: 0 0 10px;
+            font-size: 1.15em;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .card p {
+            margin: 0;
+            font-size: 0.88em;
+            color: #9e9e9e;
+            line-height: 1.6;
+        }
+
+        .card .tag {
+            display: inline-block;
+            margin-top: 14px;
+            font-size: 0.75em;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .tag.requires-api { background: #1b3a1c; color: #81c784; }
+        .tag.local { background: #0d2137; color: #90caf9; }
+
+        .api-note {
+            max-width: 600px;
+            margin: 0 auto 40px;
+            padding: 0 20px;
+            text-align: center;
+        }
+
+        .api-note p {
+            background: #16213e;
+            border: 1px solid #2a2a4a;
+            border-radius: 8px;
+            padding: 14px 20px;
+            font-size: 0.85em;
+            color: #9e9e9e;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .api-note a { color: #64b5f6; }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 0.8em;
+            color: #424242;
+            border-top: 1px solid #2a2a4a;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Stereo Google Street View</h1>
+        <p>
+            Generate and view stereoscopic image pairs from Google Street View.
+            Two methods — heading variation and position offset — produce parallel
+            stereo views for naked-eye 3D perception.
+        </p>
+    </header>
+
+    <div class="api-note">
+        <p>
+            The interactive tools require a
+            <a href="https://developers.google.com/maps/documentation/streetview/get-api-key" target="_blank">Google Maps API key</a>
+            with <strong>Street View Static API</strong> and <strong>Maps JavaScript API</strong> enabled.
+            Enter your key directly in the tool — it is never stored.
+            Restrict the key to this domain in
+            <a href="https://console.cloud.google.com/" target="_blank">Google Cloud Console</a>
+            to prevent unauthorized use.
+        </p>
+    </div>
+
+    <div class="cards">
+        <a class="card" href="interactive_stereo.html">
+            <div class="icon">&#127757;</div>
+            <h2>Interactive Generator</h2>
+            <p>
+                Pick any location on a map, choose a heading, and instantly generate
+                side-by-side stereo pairs using heading variation or position offset.
+            </p>
+            <span class="tag requires-api">Requires API Key</span>
+        </a>
+
+        <a class="card" href="stereo_viewer.html">
+            <div class="icon">&#128065;</div>
+            <h2>Stereo Viewer</h2>
+            <p>
+                Browse all locally captured sessions from the Python script.
+                Select a session and method, then view the parallel stereo pair.
+            </p>
+            <span class="tag local">Uses Local Captures</span>
+        </a>
+
+        <a class="card" href="cardinal_views.html">
+            <div class="icon">&#127962;</div>
+            <h2>Cardinal Views</h2>
+            <p>
+                View the Empire State Building from automatically discovered
+                Street View panoramas to the north, south, east, and west.
+            </p>
+            <span class="tag requires-api">Requires API Key</span>
+        </a>
+    </div>
+
+    <footer>
+        <a href="https://github.com/petermaxfield/Stereo_Google_Street_View" target="_blank" style="color:#424242;">
+            Stereo_Google_Street_View on GitHub
+        </a>
+    </footer>
+</body>
+
+</html>
