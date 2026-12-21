@@ -6,10 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Interactive Google Street View Stereo Generator</title>
 
-    <!-- Google Maps JavaScript API -->
-    <script async defer
-        src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY_HERE&callback=initMap">
-        </script>
+    <!-- Key: gitignored local.config.js (see local.config.example.js) or paste in API Key field -->
+    <script src="local.config.js"></script>
+    <script src="maps-key-loader.js"></script>
+    <script>
+        loadMapsApi('initMap');
+        document.addEventListener('DOMContentLoaded', function () {
+            prefillApiKeyInput('apiKey');
+        });
+    </script>
 
     <style>
         body {
@@ -559,14 +564,39 @@
             document.getElementById('status').classList.add('hidden');
         }
 
+        function friendlyStreetViewError(meta) {
+            const msg = meta && meta.error_message ? meta.error_message : '';
+            if (/referer|referrer/i.test(msg)) {
+                return msg + ' — In Cloud Console → Credentials → your key → Application restrictions, add http://localhost:* and your page origin (not file://).';
+            }
+            if (meta && meta.status === 'REQUEST_DENIED') {
+                return (msg || 'Request denied.') + ' — Enable billing, enable Street View Static API, and allow that API under API restrictions on the key.';
+            }
+            if (meta && meta.status === 'ZERO_RESULTS') {
+                return 'No Street View panorama near these coordinates. Try another lat/lng.';
+            }
+            return msg || 'Error loading image. Check your API key and coordinates.';
+        }
+
+        function checkStreetViewMetadata(apiKey, lat, lng) {
+            const url =
+                'https://maps.googleapis.com/maps/api/streetview/metadata?location=' +
+                encodeURIComponent(lat + ',' + lng) +
+                '&source=outdoor&key=' +
+                encodeURIComponent(apiKey);
+            return fetch(url).then(function (response) {
+                return response.json();
+            });
+        }
+
         function loadMainView() {
-            const apiKey = document.getElementById('apiKey').value;
+            const apiKey = document.getElementById('apiKey').value.trim();
             const lat = document.getElementById('latitude').value;
             const lng = document.getElementById('longitude').value;
             const heading = document.getElementById('heading').value;
 
-            if (!apiKey) {
-                showStatus('Please enter your Google Street View API key', 'error');
+            if (!apiKey || apiKey === 'YOUR_API_KEY_HERE') {
+                showStatus('Please enter your Google Street View API key (local.config.js or the field above).', 'error');
                 return;
             }
 
@@ -577,24 +607,50 @@
 
             showStatus('Loading main view...', 'loading');
 
-            const mainImageUrl = `https://maps.googleapis.com/maps/api/streetview?size=640x640&location=${lat},${lng}&heading=${heading}&key=${apiKey}`;
+            const mainImageUrl =
+                'https://maps.googleapis.com/maps/api/streetview?size=640x640&location=' +
+                encodeURIComponent(lat + ',' + lng) +
+                '&heading=' +
+                encodeURIComponent(heading) +
+                '&key=' +
+                encodeURIComponent(apiKey);
 
             const mainImage = document.getElementById('mainImage');
             const placeholder = document.getElementById('mainImagePlaceholder');
 
-            mainImage.onload = function () {
-                hideStatus();
-                mainImage.classList.remove('hidden');
-                placeholder.classList.add('hidden');
-                document.getElementById('stereoControls').classList.remove('hidden');
-                showStatus('Main view loaded! Choose a stereo method below.', 'success');
-            };
+            checkStreetViewMetadata(apiKey, lat, lng)
+                .then(function (meta) {
+                    if (meta.status === 'OK') {
+                        return;
+                    }
+                    if (meta.status === 'ZERO_RESULTS') {
+                        throw new Error(friendlyStreetViewError(meta));
+                    }
+                    if (meta.status !== 'OK') {
+                        throw new Error(friendlyStreetViewError(meta));
+                    }
+                })
+                .then(function () {
+                    mainImage.onload = function () {
+                        hideStatus();
+                        mainImage.classList.remove('hidden');
+                        placeholder.classList.add('hidden');
+                        document.getElementById('stereoControls').classList.remove('hidden');
+                        showStatus('Main view loaded! Choose a stereo method below.', 'success');
+                    };
 
-            mainImage.onerror = function () {
-                showStatus('Error loading image. Check your API key and coordinates.', 'error');
-            };
+                    mainImage.onerror = function () {
+                        showStatus(
+                            'Image failed to load after metadata OK — try again or check the browser Network tab for streetview requests.',
+                            'error'
+                        );
+                    };
 
-            mainImage.src = mainImageUrl;
+                    mainImage.src = mainImageUrl;
+                })
+                .catch(function (err) {
+                    showStatus(err.message || friendlyStreetViewError(null), 'error');
+                });
         }
 
         function normalizeHeading(heading) {

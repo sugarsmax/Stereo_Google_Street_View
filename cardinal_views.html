@@ -6,10 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Empire State Building Cardinal Views - Google Street View</title>
 
-    <!-- Google Maps JavaScript API for Street View Service -->
-    <script async defer
-        src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY_HERE&callback=initStreetViewService">
-        </script>
+    <!-- Key: gitignored local.config.js (see local.config.example.js) or paste in API Key field -->
+    <script src="local.config.js"></script>
+    <script src="maps-key-loader.js"></script>
+    <script>
+        loadMapsApi('initStreetViewService');
+        document.addEventListener('DOMContentLoaded', function () {
+            prefillApiKeyInput('apiKey');
+        });
+    </script>
 
     <style>
         body {
