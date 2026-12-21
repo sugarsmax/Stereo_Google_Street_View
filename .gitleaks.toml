@@ -1,0 +1,46 @@
+# Stereo_Google_Street_View — secret scanning.
+# API keys are runtime-only (HTML inputs); never commit GCP keys in source.
+# Run: gitleaks detect --source . --config .gitleaks.toml --verbose
+
+title = "Stereo_Google_Street_View gitleaks"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Documented placeholders (not live keys)"
+regexes = [
+  '''YOUR_API_KEY_HERE''',
+  '''(?i)your[-_]?api[-_]?key''',
+  '''AIzaSy\*{4,}''',
+  '''AIzaSy\.\.\.''',
+  '''\*\*\*''',
+]
+paths = [
+  '''(?i)\.gitleaks\.toml$''',
+  '''(?i)\.gitleaksignore$''',
+  '''(?i)^output/''',
+]
+
+# Avoid duplicate findings: custom rules below own app + docs paths.
+[[rules]]
+id = "gcp-api-key"
+
+[[rules.allowlists]]
+description = "Handled by path-scoped custom GCP rules"
+paths = [
+  '''(?i)\.(html|js|ts|tsx|css|json|py|env|yaml|yml|toml)$''',
+  '''(?i)docs/.*\.md$''',
+]
+
+[[rules]]
+id = "gcp-api-key-in-app-files"
+description = "Google Maps / GCP API key in app or config files (use --api_key or HTML input)"
+regex = '''AIza[0-9A-Za-z\-_]{35}'''
+path = '''(?i)\.(html|js|ts|tsx|css|json|py|env|yaml|yml|toml)$'''
+
+[[rules]]
+id = "gcp-api-key-in-docs-literal"
+description = "Literal GCP API key in docs (redact to AIzaSy... or YOUR_API_KEY_HERE)"
+regex = '''AIza[0-9A-Za-z\-_]{35}'''
+path = '''(?i)docs/.*\.md$'''

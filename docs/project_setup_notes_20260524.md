@@ -140,7 +140,7 @@ python src/stereo_streetview.py ... --dry-run
 
 ## API key
 
-The hardcoded key (`AIzaSy...`) was present in the original files and has been replaced with `YOUR_API_KEY_HERE` throughout the repo. **Rotate this key in [Google Cloud Console](https://console.cloud.google.com/) if it has not already been restricted or revoked.**
+A hardcoded GCP API key (`AIzaSy...`) was present in the original files and has been replaced with `YOUR_API_KEY_HERE` throughout the repo. **Rotate or revoke that key in [Google Cloud Console](https://console.cloud.google.com/) if it has not already been restricted.**
 
 Each HTML tool has a visible API key input field — users paste their own key there at runtime. It is never stored.
 
